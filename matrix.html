@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terminal Core v2.06</title>
+    <style>
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; overflow: hidden; font-family: 'Courier New', Courier, monospace; }
+        canvas { display: block; position: absolute; top: 0; left: 0; z-index: 1; opacity: 0; transition: opacity 2s; }
+        .terminal { position: absolute; top: 10px; left: 10px; right: 10px; bottom: 10px; color: #0f0; z-index: 2; font-size: 14px; overflow-y: auto; line-height: 1.5; pointer-events: none; }
+        .input-box { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 3; background: rgba(0,10,0,0.9); border: 1px solid #0f0; padding: 20px; box-shadow: 0 0 20px #0f0; text-align: center; display: none; }
+        .input-box input { background: #000; border: 1px solid #0f0; color: #0f0; padding: 8px; font-family: monospace; text-align: center; outline: none; }
+        .input-box button { background: #0f0; color: #000; border: none; padding: 8px 15px; margin-top: 10px; cursor: pointer; font-weight: bold; }
+        .final-msg { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 4; text-align: center; width: 100%; display: none; pointer-events: none; }
+        .glitch-text { color: #fff; font-size: 3.5rem; font-weight: bold; text-shadow: 0 0 10px #0f0, 0 0 30px #0f0; animation: glitch 1s linear infinite; }
+        @keyframes glitch { 
+            0% { text-shadow: 0 0 10px #0f0; transform: translate(0); }
+            20% { text-shadow: -3px 0 #ff00ff, 3px 0 #00ffff; transform: translate(-2px, 2px); }
+            40% { text-shadow: 3px 0 #ff00ff, -3px 0 #00ffff; transform: translate(2px, -2px); }
+            60% { text-shadow: 0 0 10px #0f0; transform: translate(0); }
+        }
+        @media (max-width: 600px) { .glitch-text { font-size: 2.2rem; } }
+    </style>
+</head>
+<body>
+
+    <div class="terminal" id="term"></div>
+
+    <div class="input-box" id="loginBox">
+        <div style="margin-bottom: 10px;">CRITICAL SYSTEM LOCK: ENTER DECRYPTION KEY</div>
+        <input type="password" id="pass" placeholder="PASSWORD...">
+        <br><button onclick="checkPass()">DECRYPT</button>
+        <div id="errorMsg" style="color: red; margin-top: 10px;"></div>
+    </div>
+
+    <canvas id="matrixCanvas"></canvas>
+
+    <div class="final-msg" id="finalMsg">
+        <h1 class="glitch-text">I love you W</h1>
+    </div>
+
+    <script>
+        const term = document.getElementById('term');
+        const loginBox = document.getElementById('loginBox');
+        const canvas = document.getElementById('matrixCanvas');
+        const ctx = canvas.getContext('2d');
+        let attempts = 0;
+
+        const logs = [
+            "INITIALIZING EXPLOIT CORE...",
+            "CONNECTING TO REMOTE SERVER... CONNECTED.",
+            "BYPASSING FIREWALL... SUCCESS [100%]",
+            "INJECTING PAYLOAD INTO PORT 8080...",
+            "EXTRACTING ENCRYPTED DATA SEGMENTS...",
+            "WARNING: SYSTEM LOCK DETECTED.",
+            "RE-ROUTING PROXY THROUGH BRUSSELS...",
+            "DECRYPTION REQUIRED TO PROCEED."
+        ];
+
+        let logIdx = 0;
+        function typeLog() {
+            if (logIdx < logs.length) {
+                term.innerHTML += `[+] ${logs[logIdx]}<br>`;
+                term.scrollTop = term.scrollHeight;
+                logIdx++;
+                setTimeout(typeLog, 600);
+            } else {
+                setTimeout(() => { loginBox.style.display = 'block'; }, 500);
+            }
+        }
+        window.onload = typeLog;
+
+        function checkPass() {
+            attempts++;
+            const errMsg = document.getElementById('errorMsg');
+            if (attempts < 3) {
+                errMsg.innerHTML = `ACCESS DENIED (ATTEMPT ${attempts}/3)`;
+                document.getElementById('pass').value = '';
+            } else {
+                loginBox.style.display = 'none';
+                term.style.display = 'none';
+                startMatrix();
+            }
+        }
+
+        function startMatrix() {
+            canvas.style.opacity = '1';
+            setTimeout(() => { document.getElementById('finalMsg').style.display = 'block'; }, 1500);
+            resizeCanvas();
+            initRain();
+            setInterval(drawMatrix, 30);
+        }
+
+        // كود الماتريكس الأساسي المحسن
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', () => { if(canvas.style.opacity === '1') { resizeCanvas(); initRain(); } });
+
+        const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ｦｧｨｩｪｫｬｭｮｯｰｱｲｳｴｵ".split('');
+        const fontSize = 16;
+        let columns, rainDrops = [];
+
+        function initRain() {
+            columns = canvas.width / fontSize;
+            rainDrops = [];
+            for (let x = 0; x < columns; x++) rainDrops[x] = Math.random() * -100;
+        }
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.06)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.font = fontSize + 'px monospace';
+            for (let i = 0; i < rainDrops.length; i++) {
+                const text = alphabet[Math.floor(Math.random() * alphabet.length)];
+                ctx.fillStyle = Math.random() > 0.98 ? '#fff' : '#0f0';
+                ctx.fillText(text, i * fontSize, rainDrops[i] * fontSize);
+                if (rainDrops[i] * fontSize > canvas.height && Math.random() > 0.975) rainDrops[i] = 0;
+                rainDrops[i]++;
+            }
+        }
+    </script>
+</body>
+</html>
+
